@@ -226,24 +226,25 @@
                   slightly delayed with respect to token <i>i</i>, so it can
                   depend autoregressively on token <i>i</i> and all previous
                   tokens. This architecture decodes faster than a standard
-                  Transformer, reduces KV cache size, and is formally more
-                  expressive than both recurrent and transformer-based models.
-                  Although pretraining and prompt prefilling are
-                  slower than in a standard Transformer, this tradeoff may be
-                  worth it when generation is a bottleneck, as when generating
-                  code or long reasoning traces during RL training or after
-                  deployment.
+                  Transformer and reduces KV cache size. Although pretraining
+                  and prompt prefilling are slower than in a standard
+                  Transformer, this tradeoff may be worth it if generation is a
+                  bottleneck, as when generating code or long reasoning or
+                  action traces (including during RL training), or if real-time
+                  responses are required.
                 </p>
                 <p>
                   We evaluate models with 4M&ndash;200M parameters trained on
                   the SlimPajama-6B subset using Chinchilla-style token budgets.
-                  At 100M parameters, a 3-layer PipeT matches the test loss of a
-                  4-layer standard Transformer of the same size while decoding
-                  1.8&times; faster with a 3.1&times; smaller KV cache. It
-                  nearly matches a 16-layer standard Transformer (the best depth
-                  we evaluated at this budget), with only 0.0228 bpb (1.86%)
-                  higher test loss, while decoding 4.4&times; faster with a
-                  6.3&times; smaller KV cache.
+                  At 100M parameters on an H100 GPU, a 3-layer PipeT matches the
+                  test loss of a 4-layer standard Transformer of the same size
+                  while decoding 1.8&times; faster with a 3.1&times; smaller KV
+                  cache. It nearly matches a 16-layer standard Transformer (the
+                  best depth we evaluated at this budget), with only 0.0228 bpb
+                  (1.86%) higher test loss, while decoding 4.4&times; faster
+                  with a 6.3&times; smaller KV cache. Finally, PipeT is formally
+                  more expressive than both Transformers and recurrent models,
+                  and thus learns certain artificial tasks that they do not.
                 </p>
               </div>
             </div>
