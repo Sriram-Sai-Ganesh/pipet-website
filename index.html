@@ -198,7 +198,7 @@
             </figure>
             <h2 class="subtitle has-text-centered">
               A standard Transformer (top) finishes one token before starting
-              the next. <b>PipeT</b> (bottom) works on many tokens at once, each
+              the next. <b><span class="small-caps">PipeT</span></b> (bottom) works on many tokens at once, each
               at a different layer. A token enters at layer &ell;<sub>in</sub>
               and the next token is predicted at &ell;<sub>out</sub>, so every
               timestep emits one token.
@@ -219,7 +219,7 @@
                   <em>fully</em> generated <em>before</em> work starts on the
                   next token. Diffusion models break this serial decoding
                   bottleneck, but they are non-autoregressive latent-variable
-                  models. We propose PipeT, a <em>pipelined</em> architecture
+                  models. We propose <span class="small-caps">PipeT</span>, a <em>pipelined</em> architecture
                   that remains autoregressive and simple to train. Tokens are
                   decoded in parallel while attending to one another
                   bidirectionally, as in diffusion, but token <i>i</i>+1 is
@@ -236,21 +236,21 @@
                 <p>
                   We evaluate models with 4M&ndash;200M parameters trained on
                   the SlimPajama-6B subset using Chinchilla-style token budgets.
-                  At 100M parameters on an H100 GPU, a 3-layer PipeT matches the
+                  At 100M parameters on an H100 GPU, a 3-layer <span class="small-caps">PipeT</span> matches the
                   test loss of a 4-layer standard Transformer of the same size
                   while decoding 1.8&times; faster with a 3.1&times; smaller KV
                   cache. It nearly matches a 16-layer standard Transformer (the
                   best depth we evaluated at this budget), with only 0.0228 bpb
                   (1.86%) higher test loss, while decoding 4.4&times; faster
                   with a 6.3&times; smaller KV cache. Increasing the batch size
-                  from 8 to a more realistic 128 (at sequence length 512), PipeT
+                  from 8 to a more realistic 128 (at sequence length 512), <span class="small-caps">PipeT</span>
                   still decodes 3.51&times; faster, though prefill and training
                   are still 1.8&times; and 2.1&times; slower. Freely generated
                   text also retains quality, as measured by estimated KL
                   divergence to three 7&ndash;8B reference language models, with
-                  PipeT's estimates only 0.0037&ndash;0.0051 bits per byte
+                  <span class="small-caps">PipeT</span>'s estimates only 0.0037&ndash;0.0051 bits per byte
                   (1.1&ndash;2.5%) higher than the 16-layer Transformer's.
-                  Finally, PipeT is formally more expressive than both
+                  Finally, <span class="small-caps">PipeT</span> is formally more expressive than both
                   Transformers and recurrent models, and thus learns certain
                   artificial tasks that they do not.
                 </p>
@@ -266,7 +266,7 @@
           <h2 class="title is-3">How it works</h2>
           <div class="content">
             <p>
-              Like a pipelined CPU, PipeT starts the next token before the
+              Like a pipelined CPU, <span class="small-caps">PipeT</span> starts the next token before the
               current one is done: it computes layer 1 of token 9 together with
               layer 2 of token 8, layer 3 of token 7, and so on. To make this
               possible, token input and prediction move to
@@ -365,7 +365,7 @@
           <h2 class="title is-3">Quality vs. efficiency</h2>
           <div class="content">
             <p>
-              At each budget from 4M to 200M parameters, one PipeT model
+              At each budget from 4M to 200M parameters, one <span class="small-caps">PipeT</span> model
               (&#9733;) is compared against a depth&ndash;width sweep of
               Transformer++ baselines (&#9679;). Lower and further left is
               better.
@@ -438,13 +438,13 @@
           <h2 class="title is-3">State tracking and recall</h2>
           <div class="content">
             <p>
-              Like an RNN, PipeT's recurrence lets it track the state of
+              Like an RNN, <span class="small-caps">PipeT</span>'s recurrence lets it track the state of
               permutation word problems (S<sub>3</sub>, S<sub>5</sub>). On
               S<sub>5</sub>, Transformer++ and Mamba-2 fall to chance within 10
-              permutations, while PipeT tracks the state through the training
+              permutations, while <span class="small-caps">PipeT</span> tracks the state through the training
               length (shaded) and beyond it. Unlike the RNN, it also keeps
               Transformer-level associative recall (MQAR), where the RNN
-              collapses. Of the four models, PipeT is the only one that does
+              collapses. Of the four models, <span class="small-caps">PipeT</span> is the only one that does
               well on both tasks.
             </p>
           </div>
@@ -496,7 +496,7 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  Architecture search favors shallow, wide PipeT models (L =
+                  Architecture search favors shallow, wide <span class="small-caps">PipeT</span> models (L =
                   2&ndash;3).
                 </h2>
               </div>
