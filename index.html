@@ -242,9 +242,17 @@
                   cache. It nearly matches a 16-layer standard Transformer (the
                   best depth we evaluated at this budget), with only 0.0228 bpb
                   (1.86%) higher test loss, while decoding 4.4&times; faster
-                  with a 6.3&times; smaller KV cache. Finally, PipeT is formally
-                  more expressive than both Transformers and recurrent models,
-                  and thus learns certain artificial tasks that they do not.
+                  with a 6.3&times; smaller KV cache. Increasing the batch size
+                  from 8 to a more realistic 128 (at sequence length 512), PipeT
+                  still decodes 3.51&times; faster, though prefill and training
+                  are still 1.8&times; and 2.1&times; slower. Freely generated
+                  text also retains quality, as measured by estimated KL
+                  divergence to three 7&ndash;8B reference language models, with
+                  PipeT's estimates only 0.0037&ndash;0.0051 bits per byte
+                  (1.1&ndash;2.5%) higher than the 16-layer Transformer's.
+                  Finally, PipeT is formally more expressive than both
+                  Transformers and recurrent models, and thus learns certain
+                  artificial tasks that they do not.
                 </p>
               </div>
             </div>
