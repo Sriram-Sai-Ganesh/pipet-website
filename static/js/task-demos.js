@@ -1,0 +1,284 @@
+// Animated demos of the two synthetic tasks in the "State tracking and recall" section.
+// Both draw examples of the task. No model runs in the page.
+const range = (n) => [...Array(n).keys()];
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const shuffled = (items) => {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+
+// Fills `el` with a play button and a slider. Time T is counted in steps: T = 2.5 is halfway through
+// step 3. draw(T) must draw the whole figure for that time. Playback moves at `speed` steps per second,
+// rests on the last frame, calls onRestart (if given), then starts again.
+function makePlayer(el, speed, draw, onRestart) {
+  el.innerHTML =
+    '<button type="button" class="toggle">' +
+    '<svg class="pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h4v12H2zM8 1h4v12H8z"/></svg>' +
+    '<svg class="play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg></button>' +
+    '<div class="scrub"><input type="range" min="0" step="0.01" aria-label="Animation position"></div>' +
+    '<div class="readout" aria-hidden="true"></div>';
+  const [toggle, scrub, readout] = el.children;
+  const slider = scrub.firstChild;
+  const REST = 1.5 * speed; // the rest on the last frame, in steps
+  let T = 0, steps = 1, last = null, running = false, onScreen = false;
+  let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show() {
+    const shown = Math.min(T, steps);
+    slider.value = shown;
+    slider.style.setProperty("--p", `${(shown / steps) * 100}%`);
+    readout.textContent = `${Math.ceil(shown)} / ${steps}`;
+    slider.setAttribute("aria-valuetext", `Step ${Math.ceil(shown)} of ${steps}`);
+    draw(shown);
+  }
+  function frame(now) {
+    if (!playing || !onScreen) {
+      running = false;
+      last = null;
+      return;
+    }
+    if (last !== null) {
+      T += Math.min((now - last) / 1000, 0.1) * speed;
+      if (T >= steps + REST) {
+        T = 0;
+        onRestart?.();
+      }
+      show();
+    }
+    last = now;
+    requestAnimationFrame(frame);
+  }
+  function kick() {
+    if (running || !playing || !onScreen) return;
+    running = true;
+    requestAnimationFrame(frame);
+  }
+  function setPlaying(on) {
+    playing = on;
+    toggle.classList.toggle("paused", !on);
+    toggle.setAttribute("aria-label", on ? "Pause animation" : "Play animation");
+    kick();
+  }
+
+  toggle.addEventListener("click", () => setPlaying(!playing));
+  slider.addEventListener("pointerdown", () => setPlaying(false));
+  slider.addEventListener("input", () => {
+    setPlaying(false);
+    T = +slider.value;
+    show();
+  });
+  // Arrow keys move one whole step.
+  slider.addEventListener("keydown", (e) => {
+    const forward = e.key === "ArrowRight" || e.key === "ArrowUp";
+    if (!forward && e.key !== "ArrowLeft" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    setPlaying(false);
+    const at = Math.min(T, steps);
+    T = forward ? Math.min(steps, Math.floor(at + 1e-3) + 1) : Math.max(0, Math.ceil(at - 1e-3) - 1);
+    show();
+  });
+  // Don't spend frames while scrolled out of view.
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    kick();
+  }).observe(el);
+  setPlaying(playing);
+
+  return {
+    // Start again from time 0 with a new number of steps.
+    reset(stepCount) {
+      steps = stepCount;
+      T = 0;
+      slider.max = steps;
+      scrub.querySelectorAll(".tick").forEach((tick) => tick.remove());
+      for (let i = 0; i <= steps; i++) {
+        const tick = document.createElement("div");
+        tick.className = "tick";
+        tick.style.left = `calc(8px + (100% - 16px) * ${i / steps})`; // 8px = half the thumb
+        scrub.insertBefore(tick, slider);
+      }
+      show();
+    },
+    redraw: show,
+  };
+}
+
+// Picks the other option of a two-option choice. Each pass of an animation shows one model; the next pass
+// shows the other.
+function switchChoice(name) {
+  const other = document.querySelector(`input[name="${name}"]:not(:checked)`);
+  other.checked = true;
+  const ring = (size, alpha) => ({ boxShadow: `0 0 0 ${size}px rgba(37, 99, 235, ${alpha})` });
+  other.closest(".choice").animate([ring(0, 0), ring(6, 0.45), ring(0, 0)], 1200); // draw the eye to the switch
+}
+
+// Permutation composition
+{
+  const COLORS = ["#2563eb", "#b4532a", "#0f766e", "#7c3aed", "#be185d"]; // each dark enough for a white letter
+  const LETTERS = "ABCDE";
+  const STEPS = 12, COL = 54, PAD = 28, ROW = 30;
+  // How often each model named the right order after each of the first 12 tokens: the share of 1000 test
+  // sequences, for the best of 5 training runs at each position. These are the numbers behind the paper's
+  // state-tracking figures (which also average over neighbouring positions). The RNN's and PipeT's best
+  // runs are right every time at all 12 positions, for 3 and for 5 balls.
+  const ALWAYS = Array(STEPS).fill(1);
+  const ACCURACY = {
+    transformer: {
+      3: [1, 0.864, 0.989, 0.998, 1, 1, 0.996, 0.99, 0.99, 0.99, 0.991, 0.983],
+      5: [1, 0.998, 1, 1, 1, 1, 0.999, 0.996, 0.012, 0.017, 0.017, 0.018],
+    },
+    recurrent: { 3: ALWAYS, 5: ALWAYS },
+  };
+  const note = document.getElementById("perm-note");
+  const GAP = 8; // distance between slots inside the small token and output cards
+  const svg = document.getElementById("perm-svg");
+  const readout = document.getElementById("perm-readout");
+  const player = makePlayer(document.getElementById("perm-player"), 0.9, draw, () => switchChoice("perm-mode"));
+  let k; // number of balls
+  let perms; // perms[i][slot] = the slot that token i+1 sends a ball to
+  let wrong; // wrong[i] = an order that is not the right one after token i+1, shown when the model is wrong
+  let shownReadout, shownNote;
+
+  // The first fraction u of an S-shaped wire from (x0, y0) to (x1, y1), and the point where it stops.
+  function wire(x0, y0, x1, y1, u) {
+    const mid = (x0 + x1) / 2;
+    const mix = (a, b) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+    const p = [[x0, y0], [mid, y0], [mid, y1], [x1, y1]];
+    const q = [mix(p[0], p[1]), mix(p[1], p[2]), mix(p[2], p[3])];
+    const r = [mix(q[0], q[1]), mix(q[1], q[2])];
+    const tip = mix(r[0], r[1]);
+    return { d: `M${p[0]} C${q[0]} ${r[0]} ${tip}`, tip };
+  }
+  const arrow = (x, from, to) => `<path d="M${x},${from} V${to} m-4,-5 l4,5 l4,-5"/>`;
+  const ball = (b, cx, cy, r) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}"/><text x="${cx}" y="${cy}" dy="0.36em">${LETTERS[b]}</text>`;
+
+  // Turns slot[ball] = where that ball is into the list of balls from the top slot down.
+  function orderOf(slot) {
+    const order = [];
+    slot.forEach((s, b) => (order[s] = b));
+    return order;
+  }
+
+  function newSequence() {
+    k = +checked("perm-k");
+    perms = range(STEPS).map(() => shuffled(range(k)));
+    let slot = range(k);
+    wrong = perms.map((perm) => {
+      slot = slot.map((s) => perm[s]);
+      const target = orderOf(slot).join();
+      let other;
+      do other = shuffled(range(k));
+      while (other.join() === target);
+      return other;
+    });
+    player.reset(STEPS);
+  }
+
+  function draw(T) {
+    const cardH = (k - 1) * GAP + 16;
+    const CARD = 36; // top of the token cards
+    const TOP = CARD + cardH + 28; // top slot of the wires
+    const OUT = TOP + (k - 1) * ROW + 28; // top of the output cards
+    const width = 2 * PAD + STEPS * COL;
+    const ANS = OUT + cardH + 56; // text line of the model's answers
+    const height = ANS + 50;
+    const mode = checked("perm-mode");
+    const x = (c) => PAD + c * COL;
+    const y = (s) => TOP + s * ROW;
+    const done = Math.floor(T); // tokens fully applied
+    const cur = Math.ceil(T) - 1; // token being read, or the last one read
+    const p = T - done; // how far into the next token
+    const u = clamp((p - 0.25) / 0.75); // the balls set off once the token has arrived
+    const travel = u * u * (3 - 2 * u);
+
+    let out =
+      `<text class="label" x="${PAD}" y="11">Input: one permutation per token, named by the order it turns ${LETTERS.slice(0, k)} into</text>` +
+      `<text class="label" x="${PAD}" y="${OUT + cardH + 29}">Target output: the order of the balls after each token</text>` +
+      `<text class="label" x="${PAD}" y="${height - 6}">The model's answer, and how often it is correct at that point</text>`;
+
+    // Token cards: the lines in a card are the same lines the balls will follow below it.
+    perms.forEach((perm, i) => {
+      const cx = x(i) + COL / 2;
+      const status = i < cur ? "" : i === cur ? "reading" : "unread";
+      const name = []; // name[slot] = the ball this token would put there, starting from A, B, C, ...
+      perm.forEach((to, from) => (name[to] = LETTERS[from]));
+      out +=
+        `<text class="word ${status}" x="${cx}" y="29">${name.join("")}</text>` +
+        `<g class="token ${status}">` +
+        `<rect x="${cx - 20}" y="${CARD}" width="40" height="${cardH}" rx="6"/>` +
+        perm.map((to, from) => `<path d="M${cx - 11},${CARD + 8 + from * GAP} L${cx + 11},${CARD + 8 + to * GAP}"/>`).join("") +
+        (i <= cur ? arrow(cx, CARD + cardH + 4, TOP - 16) : "") +
+        `</g>`;
+    });
+
+    for (let c = 0; c <= STEPS; c++)
+      for (let s = 0; s < k; s++) out += `<circle class="slot" cx="${x(c)}" cy="${y(s)}" r="2.5"/>`;
+    if (p > 0)
+      out += perms[done]
+        .map((to, from) => `<path class="wiring" opacity="${clamp(p / 0.25)}" d="${wire(x(done), y(from), x(done + 1), y(to), 1).d}"/>`)
+        .join("");
+
+    let slot = range(k); // slot[ball] = where that ball is now
+    const strands = range(k).map(() => "");
+    for (let c = 0; c <= done; c++) {
+      if (c > 0) {
+        slot = slot.map((from, b) => {
+          const to = perms[c - 1][from];
+          strands[b] += `<path d="${wire(x(c - 1), y(from), x(c), y(to), 1).d}"/>`;
+          return to;
+        });
+        out +=
+          `<g class="output">${arrow(x(c), y(k - 1) + 14, OUT - 4)}<rect x="${x(c) - 11}" y="${OUT}" width="22" height="${cardH}" rx="6"/></g>` +
+          slot.map((s, b) => `<circle fill="${COLORS[b]}" cx="${x(c)}" cy="${OUT + 8 + s * GAP}" r="3.2"/>`).join("") +
+          `<text class="word" x="${x(c)}" y="${OUT + cardH + 15}">${orderOf(slot).map((b) => LETTERS[b]).join("")}</text>`;
+        // The model's answer: the more common outcome at this point, and a bar for how often it is right.
+        const accuracy = ACCURACY[mode][k][c - 1];
+        const tone = accuracy >= 0.5 ? "right" : "wrong";
+        const said = tone === "right" ? orderOf(slot) : wrong[c - 1];
+        out +=
+          `<text class="word ${tone}" x="${x(c)}" y="${ANS}">${said.map((b) => LETTERS[b]).join("")}</text>` +
+          `<rect class="track" x="${x(c) - 22}" y="${ANS + 6}" width="44" height="5" rx="2.5"/>` +
+          `<rect class="${tone}" x="${x(c) - 22}" y="${ANS + 6}" width="${44 * accuracy}" height="5" rx="2.5"/>` +
+          `<text class="mark ${tone}" x="${x(c)}" y="${ANS + 25}">${tone === "right" ? "&#10003;" : "&#10007;"} ${accuracy === 1 ? 100 : Math.min(99, Math.round(accuracy * 100))}%</text>`;
+      }
+      slot.forEach((s, b) => {
+        strands[b] += ball(b, x(c), y(s), c === done && !travel ? 10 : 8);
+      });
+    }
+    console.assert(new Set(slot).size === k, "two balls ended in the same slot");
+    if (travel)
+      slot.forEach((from, b) => {
+        const part = wire(x(done), y(from), x(done + 1), y(perms[done][from]), travel);
+        strands[b] += `<path d="${part.d}"/>` + ball(b, part.tip[0], part.tip[1], 10);
+      });
+
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.innerHTML = out + strands.map((s, b) => `<g class="strand" style="color:${COLORS[b]}">${s}</g>`).join("");
+
+    const text =
+      `${done ? `Order after ${done} ${done === 1 ? "token" : "tokens"}` : "Starting order"}, top to bottom: ` +
+      orderOf(slot).map((b) => `<span class="ball" style="background:${COLORS[b]}">${LETTERS[b]}</span>`).join("") +
+      (done ? `. The model must pick this one out of ${k === 3 ? 6 : 120} possible orders.` : ".");
+    if (text !== shownReadout) readout.innerHTML = shownReadout = text;
+
+    const noteText =
+      mode === "recurrent"
+        ? 'An RNN or <span class="small-caps">PipeT</span> carries the current order forward from one token to the next, so each answer needs only the previous answer and one new token. In the paper\'s experiment, the best run of each is right at every one of these positions.'
+        : "A Transformer has no running order to carry forward: it must work out each answer from all the tokens read so far, in a fixed number of layers. " +
+          (k === 5
+            ? "In the paper's experiment with 5 balls, its best run keeps up for 8 tokens and then drops to guessing."
+            : "In the paper's experiment with 3 balls, its best run is still mostly right over these 12 tokens; it loses track after a few dozen.");
+    if (noteText !== shownNote) note.innerHTML = shownNote = noteText;
+  }
+
+  document.querySelectorAll('input[name="perm-mode"]').forEach((radio) => radio.addEventListener("change", player.redraw));
+  document.getElementById("perm-new").addEventListener("click", newSequence);
+  document.querySelectorAll('input[name="perm-k"]').forEach((radio) => radio.addEventListener("change", newSequence));
+  newSequence();
+}
