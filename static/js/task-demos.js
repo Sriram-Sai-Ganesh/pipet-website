@@ -282,3 +282,133 @@ function switchChoice(name) {
   document.querySelectorAll('input[name="perm-k"]').forEach((radio) => radio.addEventListener("change", newSequence));
   newSequence();
 }
+
+// Multi-query associative recall
+{
+  // Test sequences from the dataset used in the paper (256 tokens, 128 possible keys and 128 possible values),
+  // the first five for 4 pairs and for 8 pairs, relabelled so they are easy to read. The dataset's tokens
+  // are arbitrary symbols. Here the stored keys are named A, B, C, ... in the order they are stored;
+  // `values` is each key's value, as its number (0-127) among the 128 value tokens; `queries` is the keys in
+  // the order the sequence asks for them again. Filler tokens are left out.
+  const EXAMPLES = {
+    4: [
+      { values: [77, 76, 38, 116], queries: "DBAC" },
+      { values: [93, 120, 111, 40], queries: "BDAC" },
+      { values: [9, 67, 77, 75], queries: "CDBA" },
+      { values: [29, 25, 4, 115], queries: "DACB" },
+      { values: [95, 86, 97, 84], queries: "DACB" },
+    ],
+    8: [
+      { values: [67, 7, 56, 101, 47, 15, 65, 99], queries: "FGBCAHED" },
+      { values: [51, 81, 67, 99, 111, 65, 44, 11], queries: "ACEGHBFD" },
+      { values: [102, 95, 82, 112, 81, 98, 0, 124], queries: "GEACHFBD" },
+      { values: [39, 97, 54, 85, 32, 75, 112, 90], queries: "ECFHGBAD" },
+      { values: [27, 10, 55, 25, 102, 50, 75, 127], queries: "DFBACGHE" },
+    ],
+  };
+  const W = 664, PAD = 28;
+  const CELL = 30, H = 28; // one token cell; a pair is two cells side by side
+  const TOP = 24; // top of the stored pairs
+  const BOX_Y = 92, BOX_H = 40, BOX_W = 266; // the RNN's state, wide enough for 4 pairs side by side
+  const QY = 166; // top of the queries
+  const svg = document.getElementById("recall-svg");
+  const note = document.getElementById("recall-note");
+  const player = makePlayer(document.getElementById("recall-player"), 1.1, draw, () => switchChoice("recall-mode"));
+  let turn = 0; // which of the examples is shown
+  let D; // number of stored pairs
+  let keys, values; // the stored pairs, in the order they are read
+  let asked; // asked[j] = which stored pair query j asks for
+  let shownNote;
+  let guesses; // guesses[j] = the stored pair whose value the RNN gives when it is guessing
+
+  const pair = (x, y, key, value, cls = "") =>
+    `<g class="pair ${cls}" transform="translate(${x},${y})">` +
+    `<rect class="key" width="${CELL}" height="${H}" rx="4"/><rect class="val" x="${CELL}" width="${CELL}" height="${H}" rx="4"/>` +
+    `<text x="${CELL / 2}" y="19">${key}</text><text x="${CELL * 1.5}" y="19">${value}</text></g>`;
+  // Draws the first fraction `shown` of a line.
+  const line = (cls, shown, d, opacity = 1) =>
+    `<path class="${cls}" opacity="${opacity}" pathLength="1" stroke-dasharray="${shown} 1" d="${d}"/>`;
+
+  function newExample() {
+    D = +checked("recall-d");
+    const example = EXAMPLES[D][turn % EXAMPLES[D].length];
+    keys = [..."ABCDEFGH"].slice(0, D);
+    values = example.values;
+    asked = [...example.queries].map((key) => keys.indexOf(key));
+    guesses = asked.map(() => Math.floor(Math.random() * D));
+    player.reset(2 * D); // one step per stored pair, then one per query
+  }
+
+  function draw(T) {
+    const attention = checked("recall-mode") === "attention";
+    // In the paper, the RNN answers correctly with 4 pairs and is at chance (1 in D) with 8 or more.
+    const sure = attention || D <= 4;
+    const colW = (W - 2 * PAD) / D;
+    const left = (i) => PAD + i * colW + colW / 2 - CELL;
+    const mid = (i) => left(i) + CELL;
+    const cur = Math.ceil(T) - 1; // step being read, or the last one read
+    const status = (step) => (step < cur ? "" : step === cur ? "reading" : "unread");
+
+    let out =
+      `<text class="label" x="${PAD}" y="11">The model reads the stored pairs</text>` +
+      `<text class="label" x="${PAD}" y="${QY + H + 44}">Then each key is shown again and the model must give its value</text>`;
+
+    if (!attention) {
+      // Every pair has to fit into the same box. Past 4 pairs they are squeezed on top of each other.
+      const boxX = (W - BOX_W) / 2;
+      const spacing = Math.min(62, 186 / Math.max(Math.min(T, D) - 1, 1));
+      out +=
+        `<rect class="state" x="${boxX}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="10"/>` +
+        `<text class="small side" x="${boxX - 12}" y="${BOX_Y + 17}">fixed-size</text>` +
+        `<text class="small side" x="${boxX - 12}" y="${BOX_Y + 31}">state</text>`;
+      for (let i = 0; i < D && i < T; i++) {
+        const arrived = clamp(T - i);
+        const cx = boxX + 10 + i * spacing;
+        out +=
+          line(`write ${status(i)}`, arrived, `M${mid(i)},${TOP + H} L${cx + CELL},${BOX_Y}`) +
+          `<g opacity="${arrived * (0.55 + 0.45 * clamp((spacing - 30) / 32))}">${pair(cx, BOX_Y + 6, keys[i], values[i])}</g>`;
+      }
+    }
+
+    const looking = cur >= D ? clamp((T - cur - 0.3) / 0.5) : 0; // progress of the current query's lookup
+    keys.forEach((key, i) => {
+      out += pair(left(i), TOP, key, values[i], attention && looking && asked[cur - D] === i ? "hit" : status(i));
+    });
+
+    asked.forEach((target, j) => {
+      const step = D + j;
+      const p = clamp(T - step);
+      const lookup = clamp((p - 0.3) / 0.5); // the lookup line grows after the key is read
+      const answered = clamp((p - 0.8) / 0.2); // then the answer appears
+      const guess = sure ? target : guesses[j];
+      const tone = guess === target ? "right" : "wrong";
+      if (lookup)
+        out += attention
+          ? line("attend", lookup, `M${mid(j)},${QY} C${mid(j)},${QY - 50} ${mid(target)},${TOP + H + 50} ${mid(target)},${TOP + H}`, step === cur ? 1 : 0.2)
+          : line("read", lookup, `M${W / 2},${BOX_Y + BOX_H} L${mid(j)},${QY}`, step === cur ? 1 : 0.2);
+      out += pair(left(j), QY, keys[target], answered ? values[guess] : "?", `${status(step)} ${answered ? "" : "ask"}`);
+      if (answered)
+        out +=
+          `<rect class="track" x="${left(j)}" y="${QY + H + 6}" width="${2 * CELL}" height="5" rx="2.5"/>` +
+          `<rect class="${tone}" x="${left(j)}" y="${QY + H + 6}" width="${2 * CELL * (sure ? 1 : 1 / D) * answered}" height="5" rx="2.5"/>` +
+          `<text class="mark ${tone}" x="${mid(j)}" y="${QY + H + 25}">${tone === "right" ? "&#10003;" : "&#10007;"}${sure ? "" : ` 1 in ${D}`}</text>`;
+    });
+
+    svg.setAttribute("viewBox", `0 0 ${W} ${QY + H + 50}`);
+    svg.innerHTML = out;
+    const text = attention
+      ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, attention looks back at the pair with the same key and copies its value.'
+      : sure
+        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit and it answers correctly.`
+        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs do not fit: its answers are no better than picking one of the ${D} stored values at random.`;
+    if (text !== shownNote) note.innerHTML = shownNote = text;
+  }
+
+  document.getElementById("recall-new").addEventListener("click", () => {
+    turn++;
+    newExample();
+  });
+  document.querySelectorAll('input[name="recall-d"]').forEach((radio) => radio.addEventListener("change", newExample));
+  document.querySelectorAll('input[name="recall-mode"]').forEach((radio) => radio.addEventListener("change", player.redraw));
+  newExample();
+}

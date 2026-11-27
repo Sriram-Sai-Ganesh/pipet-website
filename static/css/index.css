@@ -1089,3 +1089,57 @@ a:focus {
   font-size: 0.75em;
   font-weight: 700;
 }
+
+/* Multi-query associative recall */
+#recall-svg .pair rect {
+  stroke: #94a3b8;
+}
+#recall-svg .pair .key {
+  fill: #d5ebf6;
+}
+#recall-svg .pair .val {
+  fill: #fcf0a6;
+}
+#recall-svg .pair.ask .val {
+  fill: #fff;
+  stroke-dasharray: 3 2;
+}
+#recall-svg .pair.reading rect {
+  stroke: #b4532a;
+  stroke-width: 2;
+}
+#recall-svg .pair.hit rect {
+  stroke: #1f8a8a;
+  stroke-width: 2.5;
+}
+#recall-svg .small {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--text-secondary);
+}
+#recall-svg .side {
+  text-anchor: end;
+}
+#recall-svg .state {
+  fill: #f8fafc;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+#recall-svg .write,
+#recall-svg .read,
+#recall-svg .attend {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+}
+#recall-svg .write.reading {
+  stroke: #b4532a;
+}
+#recall-svg .read {
+  stroke: #475569;
+  stroke-width: 2;
+}
+#recall-svg .attend {
+  stroke: #1f8a8a;
+  stroke-width: 2.5;
+}
