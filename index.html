@@ -74,6 +74,7 @@
     <script defer src="static/js/fontawesome.all.min.js"></script>
     <script defer src="static/js/bulma-carousel.min.js"></script>
     <script defer src="static/js/index.js"></script>
+    <script defer src="static/js/task-demos.js"></script>
   </head>
   <body>
     <button
@@ -447,6 +448,100 @@
               collapses. Of the four models, <span class="small-caps">PipeT</span> is the only one that does
               well on both tasks.
             </p>
+          </div>
+          <div class="box task-demos">
+            <div class="demo-options">
+              <div class="choice" role="radiogroup" aria-label="Task">
+                <label><input type="radio" name="task-demo" value="perm" checked />Permutation composition</label>
+                <label><input type="radio" name="task-demo" value="recall" />Associative recall</label>
+              </div>
+            </div>
+
+            <div class="task-demo" id="perm-demo">
+              <p>
+                Each input token is one permutation: a rule that sends the ball
+                in each slot to a new slot. After every token, the model must
+                name the current order of the balls. A token is named by the
+                order it would turn the starting order into, so tokens and
+                answers share one alphabet.
+              </p>
+              <div class="player" id="perm-player"></div>
+              <div class="demo-options">
+                <div class="choice" role="radiogroup" aria-label="Model">
+                  <label><input type="radio" name="perm-mode" value="transformer" checked />Transformer</label>
+                  <label><input type="radio" name="perm-mode" value="recurrent" /><span>RNN / <span class="small-caps">PipeT</span></span></label>
+                </div>
+                <div class="choice" role="radiogroup" aria-label="Number of balls">
+                  <label><input type="radio" name="perm-k" value="3" />3 balls</label>
+                  <label><input type="radio" name="perm-k" value="5" checked />5 balls</label>
+                </div>
+                <button type="button" class="button is-small is-light" id="perm-new">
+                  New sequence
+                </button>
+              </div>
+              <div class="demo-scroll">
+                <svg
+                  id="perm-svg"
+                  class="demo-svg"
+                  role="img"
+                  aria-label="Animation: permutation tokens are read one at a time, and each one moves the coloured balls to new slots."
+                ></svg>
+              </div>
+              <p id="perm-readout"></p>
+              <p id="perm-note"></p>
+              <p class="demo-hint">
+                Press play or drag the slider; pause, then hover a ball to
+                follow it. Each pass shows one model, then switches to the
+                other. The bar under each answer shows how often the model is
+                correct: the share of 1000 test sequences that the best of five
+                training runs got right at that position. These numbers come
+                from the data behind the figures below. The answer drawn is
+                the more common outcome. The sequence drawn is random, not a
+                test sequence.
+              </p>
+            </div>
+
+            <div class="task-demo" id="recall-demo">
+              <p>
+                The model first reads a list of key&ndash;value pairs. Then
+                each key is shown again, in a different order, and the model
+                must give the value stored with it. Keys are shown as letters
+                and values as numbers; in the dataset each is an arbitrary
+                symbol.
+              </p>
+              <div class="player" id="recall-player"></div>
+              <div class="demo-options">
+                <div class="choice" role="radiogroup" aria-label="Model">
+                  <label><input type="radio" name="recall-mode" value="rnn" checked />RNN</label>
+                  <label><input type="radio" name="recall-mode" value="attention" /><span>Transformer / <span class="small-caps">PipeT</span></span></label>
+                </div>
+                <div class="choice" role="radiogroup" aria-label="Number of stored pairs">
+                  <label><input type="radio" name="recall-d" value="4" />4 pairs</label>
+                  <label><input type="radio" name="recall-d" value="8" checked />8 pairs</label>
+                </div>
+                <button type="button" class="button is-small is-light" id="recall-new">
+                  New example
+                </button>
+              </div>
+              <div class="demo-scroll">
+                <svg
+                  id="recall-svg"
+                  class="demo-svg"
+                  role="img"
+                  aria-label="Animation: the model reads key-value pairs, then answers a query for each key."
+                ></svg>
+              </div>
+              <p id="recall-note"></p>
+              <p class="demo-hint">
+                The bar under each answer shows how often the model is
+                correct: a full bar is always. Each pass shows one model, then
+                switches to the other. The sequences are test examples from
+                the paper's dataset; each is 256 tokens long, and the filler
+                tokens between the queries are not drawn. The answers and bars
+                illustrate the accuracy in the figure below; no model runs in
+                this page.
+              </p>
+            </div>
           </div>
           <div class="columns">
             <div class="column">
