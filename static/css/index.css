@@ -827,3 +827,325 @@ a:focus {
 .stat-table th {
   text-align: center !important;
 }
+
+/* Animated demos of the two synthetic tasks (static/js/task-demos.js) */
+.task-demo p {
+  margin-bottom: 0.75rem;
+}
+.demo-hint {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.demo-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Play button and slider, styled like the ones on the architecture animation. */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+}
+.player .toggle {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--text-primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.player .toggle:hover {
+  background: var(--primary-color);
+}
+.player .toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.player .toggle .play,
+.player .toggle.paused .pause {
+  display: none;
+}
+.player .toggle.paused .play {
+  display: block;
+}
+.player .scrub {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.player .tick {
+  position: absolute;
+  top: 11px;
+  width: 1px;
+  height: 14px;
+  background: #94a3b8;
+  pointer-events: none;
+}
+.player input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.player input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--primary-color) var(--p, 0%), #cbd5e1 var(--p, 0%));
+}
+.player input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--primary-color) var(--p, 0%), #cbd5e1 var(--p, 0%));
+}
+.player input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+.player input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+.player .toggle:focus-visible,
+.player input:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+.player .readout {
+  flex: none;
+  width: 4.2em;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A choice between a few options, drawn as one pill with the chosen option raised. */
+.choice {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 18px;
+  background: #e2e8f0;
+}
+.choice label {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.choice label:has(:checked) {
+  background: #fff;
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(30, 41, 59, 0.2);
+}
+.choice label:has(:focus-visible) {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 1px;
+}
+
+/* Shared by both drawings */
+.demo-scroll {
+  overflow-x: auto;
+}
+.demo-svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+.demo-svg text {
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text-primary);
+}
+.demo-svg .label {
+  text-anchor: start;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--text-secondary);
+}
+.demo-svg .unread {
+  opacity: 0.3;
+}
+
+.demo-svg .track {
+  fill: #e2e8f0;
+}
+.demo-svg .right {
+  fill: #15803d;
+}
+.demo-svg .wrong {
+  fill: #dc2626;
+}
+.demo-svg .mark {
+  font-size: 11px;
+}
+
+/* Permutation composition */
+#perm-svg .token rect,
+#perm-svg .output rect {
+  fill: #fff;
+  stroke: #94a3b8;
+}
+#perm-svg .token path,
+#perm-svg .output path {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#perm-svg .token.reading rect {
+  fill: #fdf3ec;
+  stroke: #b4532a;
+  stroke-width: 2;
+}
+#perm-svg .token.reading path {
+  stroke: #b4532a;
+}
+#perm-svg .slot {
+  fill: #e2e8f0;
+}
+#perm-svg .wiring {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 3;
+}
+#perm-svg .strand path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#perm-svg .strand circle {
+  fill: currentColor;
+}
+#perm-svg .strand text {
+  fill: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+#perm-svg .word {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+#perm-svg .word.reading {
+  fill: #b4532a;
+}
+/* Hovering one ball's path fades the others. */
+#perm-svg:has(.strand:hover) .strand:not(:hover) {
+  opacity: 0.2;
+}
+.ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  margin: 0 0.1em;
+  color: #fff;
+  font-size: 0.75em;
+  font-weight: 700;
+}
+
+/* Multi-query associative recall */
+#recall-svg .pair rect {
+  stroke: #94a3b8;
+}
+#recall-svg .pair .key {
+  fill: #d5ebf6;
+}
+#recall-svg .pair .val {
+  fill: #fcf0a6;
+}
+#recall-svg .pair.ask .val {
+  fill: #fff;
+  stroke-dasharray: 3 2;
+}
+#recall-svg .pair.reading rect {
+  stroke: #b4532a;
+  stroke-width: 2;
+}
+#recall-svg .pair.hit rect {
+  stroke: #1f8a8a;
+  stroke-width: 2.5;
+}
+#recall-svg .small {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--text-secondary);
+}
+#recall-svg .side {
+  text-anchor: end;
+}
+#recall-svg .state {
+  fill: #f8fafc;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+#recall-svg .write,
+#recall-svg .read,
+#recall-svg .attend {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+}
+#recall-svg .write.reading {
+  stroke: #b4532a;
+}
+#recall-svg .read {
+  stroke: #475569;
+  stroke-width: 2;
+}
+#recall-svg .attend {
+  stroke: #1f8a8a;
+  stroke-width: 2.5;
+}
+
+/* Only the chosen task's demo is shown. */
+.task-demos:has(input[name="task-demo"][value="recall"]:checked) #perm-demo,
+.task-demos:has(input[name="task-demo"][value="perm"]:checked) #recall-demo {
+  display: none;
+}
