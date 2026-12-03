@@ -182,7 +182,7 @@ function switchChoice(name) {
 
   function draw(T) {
     const cardH = (k - 1) * GAP + 16;
-    const CARD = 36; // top of the token cards
+    const CARD = 20; // top of the token cards
     const TOP = CARD + cardH + 28; // top slot of the wires
     const OUT = TOP + (k - 1) * ROW + 28; // top of the output cards
     const width = 2 * PAD + STEPS * COL;
@@ -198,7 +198,7 @@ function switchChoice(name) {
     const travel = u * u * (3 - 2 * u);
 
     let out =
-      `<text class="label" x="${PAD}" y="11">Input: one permutation per token, named by the order it turns ${LETTERS.slice(0, k)} into</text>` +
+      `<text class="label" x="${PAD}" y="11">Input: one permutation per token</text>` +
       `<text class="label" x="${PAD}" y="${OUT + cardH + 29}">Target output: the order of the balls after each token</text>` +
       `<text class="label" x="${PAD}" y="${height - 6}">The model's answer, and how often it is correct at that point</text>`;
 
@@ -206,10 +206,7 @@ function switchChoice(name) {
     perms.forEach((perm, i) => {
       const cx = x(i) + COL / 2;
       const status = i < cur ? "" : i === cur ? "reading" : "unread";
-      const name = []; // name[slot] = the ball this token would put there, starting from A, B, C, ...
-      perm.forEach((to, from) => (name[to] = LETTERS[from]));
       out +=
-        `<text class="word ${status}" x="${cx}" y="29">${name.join("")}</text>` +
         `<g class="token ${status}">` +
         `<rect x="${cx - 20}" y="${CARD}" width="40" height="${cardH}" rx="6"/>` +
         perm.map((to, from) => `<path d="M${cx - 11},${CARD + 8 + from * GAP} L${cx + 11},${CARD + 8 + to * GAP}"/>`).join("") +
