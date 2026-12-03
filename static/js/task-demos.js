@@ -225,12 +225,14 @@ function switchChoice(name) {
         .join("");
 
     let slot = range(k); // slot[ball] = where that ball is now
-    const strands = range(k).map(() => "");
+    // Each ball's wires and its lettered circles are collected apart, so the wires can be drawn first.
+    const wires = range(k).map(() => "");
+    const balls = range(k).map(() => "");
     for (let c = 0; c <= done; c++) {
       if (c > 0) {
         slot = slot.map((from, b) => {
           const to = perms[c - 1][from];
-          strands[b] += `<path d="${wire(x(c - 1), y(from), x(c), y(to), 1).d}"/>`;
+          wires[b] += `<path d="${wire(x(c - 1), y(from), x(c), y(to), 1).d}"/>`;
           return to;
         });
         out +=
@@ -248,18 +250,20 @@ function switchChoice(name) {
           `<text class="mark ${tone}" x="${x(c)}" y="${ANS + 25}">${tone === "right" ? "&#10003;" : "&#10007;"} ${accuracy === 1 ? 100 : Math.min(99, Math.round(accuracy * 100))}%</text>`;
       }
       slot.forEach((s, b) => {
-        strands[b] += ball(b, x(c), y(s), c === done && !travel ? 10 : 8);
+        balls[b] += ball(b, x(c), y(s), c === done && !travel ? 10 : 8);
       });
     }
     console.assert(new Set(slot).size === k, "two balls ended in the same slot");
     if (travel)
       slot.forEach((from, b) => {
         const part = wire(x(done), y(from), x(done + 1), y(perms[done][from]), travel);
-        strands[b] += `<path d="${part.d}"/>` + ball(b, part.tip[0], part.tip[1], 10);
+        wires[b] += `<path d="${part.d}"/>`;
+        balls[b] += ball(b, part.tip[0], part.tip[1], 10);
       });
 
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.innerHTML = out + strands.map((s, b) => `<g class="strand" style="color:${COLORS[b]}">${s}</g>`).join("");
+    // A wire starts at the centre of a circle, so it would cover that circle's letter if drawn after it.
+    svg.innerHTML = out + wires.map((w, b) => `<g class="strand" style="color:${COLORS[b]}">${w}${balls[b]}</g>`).join("");
 
     const text =
       `${done ? `Order after ${done} ${done === 1 ? "token" : "tokens"}` : "Starting order"}, top to bottom: ` +
