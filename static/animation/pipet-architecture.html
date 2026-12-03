@@ -44,6 +44,10 @@
           "Segoe UI",
           sans-serif;
       }
+      /* The model name is set in small capitals, as in the paper. */
+      .small-caps {
+        font-variant-caps: all-small-caps;
+      }
       .math {
         font-family: "STIX Two Text", STIXGeneral, "Times New Roman", serif;
         font-style: italic;
@@ -871,7 +875,7 @@
         },
         attention: { fill: "#e6f3f3", label: "Attention" },
       };
-      header("pipet", rowP(L) - DY / 2 - 18, "PipeT", "(ours)", [
+      header("pipet", rowP(L) - DY / 2 - 18, `<tspan class="small-caps">PipeT</tspan>`, "(ours)", [
         STAGES.attention,
         STAGES.nascent,
         STAGES.active,
@@ -1409,7 +1413,7 @@
       // reads(i, l) lists the [stream, layer] states read by the update that computes h_i^l.
       const MODELS = {
         pipet: {
-          name: "PipeT",
+          name: `<span class="small-caps">PipeT</span>`,
           other: "std",
           nodes: P,
           plus: Pplus,
@@ -1533,12 +1537,12 @@
         [
           stepStart(2),
           stepStart(5),
-          "PipeT advances every stream at once, so a token comes out every timestep",
+          "<tspan class=\"small-caps\">PipeT</tspan> advances every stream at once, so a token comes out every timestep",
         ],
         [
           stepStart(5),
           stepStart(8),
-          "Dotted lines: PipeT's next-token update reads the newest state of every stream",
+          "Dotted lines: <tspan class=\"small-caps\">PipeT</tspan>'s next-token update reads the newest state of every stream",
         ],
         [
           stepStart(8),
@@ -1548,7 +1552,7 @@
         [
           stepStart(13) + 1.08,
           DURATION,
-          "Same 14 timesteps: PipeT decodes 11 tokens, the standard Transformer 2",
+          "Same 14 timesteps: <tspan class=\"small-caps\">PipeT</tspan> decodes 11 tokens, the standard Transformer 2",
         ],
       ];
       captions.forEach(([s, e, html, streamHtml], k) => {
@@ -2101,7 +2105,7 @@
             ) +
             row(
               "",
-              `In ${other === MODELS.std ? "Standard" : "PipeT"}`,
+              `In ${other === MODELS.std ? "Standard" : `<span class="small-caps">PipeT</span>`}`,
               `The same token comes out at <i>t</i> = ${when(m.other, sel.j)}.`,
             );
         } else {
@@ -2123,7 +2127,7 @@
                 ? `; its own token ${xName(i)} hasn't arrived`
                 : "";
           const own = sel.reads.find((s) => s.i === i);
-          const label = other === MODELS.std ? "In Standard" : "In PipeT";
+          const label = other === MODELS.std ? "In Standard" : `In <span class="small-caps">PipeT</span>`;
           const sameKnows =
             other === MODELS.std
               ? l === 0

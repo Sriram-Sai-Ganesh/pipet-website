@@ -1,6 +1,6 @@
 # Pipelined Transformers — project page
 
-Project page for *Pipelined Transformers: Autoregressive Generation with Increased Parallelism*.
+Project page for *Pipelined Transformers: Fast Autoregressive Generation Through Increased Parallelism*.
 Code: https://github.com/argolab/PipeT
 
 Built from the [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template).

@@ -86,6 +86,11 @@ body {
   font-variant: small-caps;
 }
 
+/* The model name is set in small capitals, as in the paper. */
+.small-caps {
+  font-variant-caps: all-small-caps;
+}
+
 
 /* Hero Section Modernization */
 .hero {
