@@ -311,7 +311,7 @@
       }
       #card dl {
         display: grid;
-        grid-template-columns: 8.2em 1fr;
+        grid-template-columns: 11em 1fr;
         gap: 0.2em 0.8em;
         margin: 0;
       }
@@ -430,7 +430,7 @@
           Residual
         </button>
       </div>
-      <div id="hint">Hover on a state or word to inspect it. Click to pin.</div>
+      <div id="hint">Hover over a state or word to see its details. Click to pin them.</div>
       </div>
     </div>
     <svg
@@ -1547,12 +1547,12 @@
         [
           stepStart(8),
           stepStart(13) + 1.08,
-          "The standard Transformer reads one layer of earlier tokens, one stream at a time",
+          "The Transformer reads one layer of earlier tokens, one stream at a time",
         ],
         [
           stepStart(13) + 1.08,
           DURATION,
-          "Same 14 timesteps: <tspan class=\"small-caps\">PipeT</tspan> decodes 11 tokens, the standard Transformer 2",
+          "Same 14 timesteps: <tspan class=\"small-caps\">PipeT</tspan> decodes 11 tokens, the Transformer 2",
         ],
       ];
       captions.forEach(([s, e, html, streamHtml], k) => {
@@ -2068,7 +2068,7 @@
             ? `Every update from <i>t</i> = ${t + 1} on, as one saved key–value pair.`
             : `${updatesAt(t + 1)}.`;
         if (l === L)
-          return "No attention reads it; it only predicts the next token.";
+          return "No attention reads this state; it is used only to predict the next token.";
         return `Layer ${layerName(l + 1)} of this and every later position, so this layer stays in the KV cache.`;
       }
 
@@ -2105,7 +2105,7 @@
             ) +
             row(
               "",
-              `In ${other === MODELS.std ? "Standard" : `<span class="small-caps">PipeT</span>`}`,
+              `In ${other === MODELS.std ? "the Transformer" : `<span class="small-caps">PipeT</span>`}`,
               `The same token comes out at <i>t</i> = ${when(m.other, sel.j)}.`,
             );
         } else {
@@ -2127,7 +2127,7 @@
                 ? `; its own token ${xName(i)} hasn't arrived`
                 : "";
           const own = sel.reads.find((s) => s.i === i);
-          const label = other === MODELS.std ? "In Standard" : `In <span class="small-caps">PipeT</span>`;
+          const label = other === MODELS.std ? "In the Transformer" : `In <span class="small-caps">PipeT</span>`;
           const sameKnows =
             other === MODELS.std
               ? l === 0

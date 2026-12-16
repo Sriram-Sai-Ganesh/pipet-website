@@ -185,9 +185,9 @@ function switchChoice(name) {
     note.innerHTML =
       "<p>A Transformer has no running order to carry forward: it must work out each answer from all the tokens read so far, in a fixed number of layers. " +
       (k === 5
-        ? "In the paper's experiment with 5 balls, its best run keeps up for 8 tokens and then drops to guessing.</p>"
-        : "In the paper's experiment with 3 balls, its best run is still mostly right over these 12 tokens; it loses track after a few dozen.</p>") +
-      '<p>An RNN or <span class="small-caps">PipeT</span> carries the current order forward from one token to the next, so each answer needs only the previous answer and one new token. In the paper\'s experiment, the best run of each is right at every one of these positions.</p>';
+        ? "In the paper's experiment with 5 balls, its best run kept up for 8 tokens and then dropped to guessing.</p>"
+        : "In the paper's experiment with 3 balls, its best run was still mostly right over these 12 tokens; it lost track after a few dozen.</p>") +
+      '<p>An RNN or <span class="small-caps">PipeT</span> carries the current order forward from one token to the next, so each answer needs only the previous answer and one new token. In the paper\'s experiment, the best run of each was right at every one of these positions.</p>';
     player.reset(STEPS);
   }
 
@@ -279,7 +279,7 @@ function switchChoice(name) {
     const text =
       `${done ? `Order after ${done} ${done === 1 ? "token" : "tokens"}` : "Starting order"}, top to bottom: ` +
       orderOf(slot).map((b) => `<span class="ball" style="background:${COLORS[b]}">${LETTERS[b]}</span>`).join("") +
-      (done ? `. The model must pick this one out of ${k === 3 ? 6 : 120} possible orders.` : ".");
+      (done ? `. The model must pick this order out of ${k === 3 ? 6 : 120} possible orders.` : ".");
     if (text !== shownReadout) readout.innerHTML = shownReadout = text;
   }
 
@@ -402,10 +402,10 @@ function switchChoice(name) {
     svg.setAttribute("viewBox", `0 0 ${W} ${QY + H + 50}`);
     svg.innerHTML = out;
     const text = attention
-      ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, attention looks back at the pair with the same key and copies its value.'
+      ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, the model attends to the pair with the same key and copies that pair\'s value.'
       : sure
-        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit and it answers correctly.`
-        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs do not fit: its answers are no better than picking one of the ${D} stored values at random.`;
+        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit, and the RNN answered correctly.`
+        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs did not fit, and the RNN's answers were no better than picking one of the ${D} stored values at random.`;
     if (text !== shownNote) note.innerHTML = shownNote = text;
   }
 

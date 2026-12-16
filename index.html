@@ -10,7 +10,7 @@
     />
     <meta
       name="description"
-      content="PipeT pipelines Transformer layers across token positions, decoding up to 4.5x faster with a 6-8x smaller KV cache while remaining autoregressive."
+      content="PipeT pipelines Transformer layers across token positions, decoding up to 4.6x faster with a 6-8x smaller KV cache while remaining autoregressive."
     />
     <meta
       name="keywords"
@@ -29,7 +29,7 @@
     />
     <meta
       property="og:description"
-      content="PipeT pipelines Transformer layers across token positions, decoding up to 4.5x faster with a 6-8x smaller KV cache while remaining autoregressive."
+      content="PipeT pipelines Transformer layers across token positions, decoding up to 4.6x faster with a 6-8x smaller KV cache while remaining autoregressive."
     />
     <meta property="og:image" content="static/images/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -201,8 +201,8 @@
               A standard Transformer (top) finishes one token before starting
               the next. <b><span class="small-caps">PipeT</span></b> (bottom) works on many tokens at once, each
               at a different layer. A token enters at layer &ell;<sub>in</sub>
-              and the next token is predicted at &ell;<sub>out</sub>, so every
-              timestep emits one token.
+              and its next-token prediction comes out at &ell;<sub>out</sub>,
+              so <span class="small-caps">PipeT</span> emits one token per timestep.
             </h2>
           </div>
         </div>
@@ -269,8 +269,8 @@
             <p>
               Like a pipelined CPU, <span class="small-caps">PipeT</span> starts the next token before the
               current one is done: it computes layer 1 of token 9 together with
-              layer 2 of token 8, layer 3 of token 7, and so on. To make this
-              possible, token input and prediction move to
+              layer 2 of token 8, layer 3 of token 7, and so on. To allow this
+              overlap, token input and prediction move to
               <b>intermediate layers</b>. Each residual stream goes through four
               stages:
             </p>
@@ -305,8 +305,8 @@
               loading="lazy"
             />
             <figcaption>
-              For comparison: a standard Transformer advances only one stream
-              per timestep and emits a token only once every <i>L</i> timesteps.
+              For comparison: a standard Transformer advances one stream per
+              timestep and emits a token once every <i>L</i> timesteps.
             </figcaption>
           </figure>
 
@@ -329,7 +329,7 @@
                   <i class="fas fa-memory"></i> Smaller KV cache
                 </h3>
                 <p>
-                  Each finished stream keeps one KV pair instead of one per
+                  Each finalized stream keeps one KV pair instead of one per
                   layer: about <i>L</i>&times; less memory.
                 </p>
               </div>
@@ -348,11 +348,11 @@
             <div class="column is-half">
               <div class="box property-box">
                 <h3 class="title is-5">
-                  <i class="fas fa-hourglass-half"></i> The cost
+                  <i class="fas fa-hourglass-half"></i> Slower training and prefill
                 </h3>
                 <p>
                   Training and prefill can no longer parallelize over positions,
-                  only over layers, so they are slower.
+                  only over layers.
                 </p>
               </div>
             </div>
@@ -366,8 +366,8 @@
           <h2 class="title is-3">Quality vs. efficiency</h2>
           <div class="content">
             <p>
-              At each budget from 4M to 200M parameters, one <span class="small-caps">PipeT</span> model
-              (&#9733;) is compared against a depth&ndash;width sweep of
+              At each budget from 4M to 200M parameters, we compared one
+              <span class="small-caps">PipeT</span> model (&#9733;) with a depth&ndash;width sweep of
               Transformer++ baselines (&#9679;). Lower and further left is
               better.
             </p>
@@ -439,20 +439,21 @@
           <h2 class="title is-3">State tracking and recall</h2>
           <div class="content">
             <p>
-              Like an RNN, <span class="small-caps">PipeT</span>'s recurrence lets it track the state of
-              permutation word problems (S<sub>3</sub>, S<sub>5</sub>). On
-              S<sub>5</sub>, Transformer++ and Mamba-2 fall to chance within 10
-              permutations, while <span class="small-caps">PipeT</span> tracks the state through the training
-              length (shaded) and beyond it. Unlike the RNN, it also keeps
-              Transformer-level associative recall (MQAR), where the RNN
-              collapses. Of the four models, <span class="small-caps">PipeT</span> is the only one that does
-              well on both tasks.
+              We compared <span class="small-caps">PipeT</span> with Transformer++, Mamba-2 and an RNN on two
+              tasks. Because <span class="small-caps">PipeT</span> is recurrent like the RNN, it tracked the
+              state of permutation word problems (S<sub>3</sub>, S<sub>5</sub>). On
+              S<sub>5</sub>, Transformer++ and Mamba-2 fell to chance within 10
+              permutations, while <span class="small-caps">PipeT</span> tracked the state through the training
+              length (shaded) and past the training length. On multi-query
+              associative recall (MQAR), <span class="small-caps">PipeT</span> matched Transformer++ and the RNN
+              collapsed. <span class="small-caps">PipeT</span> was the only one of the four models that did well
+              on both tasks.
             </p>
           </div>
           <div class="box task-demos">
             <div class="demo-options">
               <div class="choice" role="radiogroup" aria-label="Task">
-                <label><input type="radio" name="task-demo" value="perm" checked />Permutation composition</label>
+                <label><input type="radio" name="task-demo" value="perm" checked />Permutation word problem</label>
                 <label><input type="radio" name="task-demo" value="recall" />Associative recall</label>
               </div>
             </div>
@@ -484,13 +485,13 @@
               <p id="perm-readout"></p>
               <div id="perm-note"></div>
               <p class="demo-hint">
-                Press play or drag the slider; pause, then hover a ball to
-                follow it. The bar under each answer shows how often the model is
+                Press play or drag the slider; pause, then hover over a ball to
+                follow its path. The bar under each answer shows how often the model is
                 correct: the share of 1000 test sequences that the best of five
-                training runs got right at that position. These numbers come
-                from the data behind the figures below. The answer drawn is
-                the more common outcome. The sequence drawn is random, not a
-                test sequence.
+                training runs got right at that position. The numbers come
+                from the data behind the figures below, and each answer drawn
+                is the more common outcome at that position. The sequence drawn
+                is randomly generated and does not come from the test set.
               </p>
             </div>
 
@@ -498,7 +499,7 @@
               <p>
                 The model first reads a list of key&ndash;value pairs. Then
                 each key is shown again, in a different order, and the model
-                must give the value stored with it. Keys are shown as letters
+                must give the value stored with that key. Keys are shown as letters
                 and values as numbers; in the dataset each is an arbitrary
                 symbol.
               </p>
@@ -527,7 +528,7 @@
               <p id="recall-note"></p>
               <p class="demo-hint">
                 The bar under each answer shows how often the model is
-                correct: a full bar is always. Each pass shows one model, then
+                correct; a full bar means always correct. Each pass shows one model, then
                 switches to the other. The sequences are test examples from
                 the paper's dataset; each is 256 tokens long, and the filler
                 tokens between the queries are not drawn. The answers and bars
@@ -541,20 +542,20 @@
               <figure class="figure">
                 <img
                   src="static/images/parity_vs_state_max_s3_extended_v3.png"
-                  alt="S3 state tracking accuracy"
+                  alt="S3 word problem accuracy"
                   loading="lazy"
                 />
-                <figcaption>S<sub>3</sub> state tracking.</figcaption>
+                <figcaption>S<sub>3</sub> word problem.</figcaption>
               </figure>
             </div>
             <div class="column">
               <figure class="figure">
                 <img
                   src="static/images/parity_vs_state_max_s5_extended_v3.png"
-                  alt="S5 state tracking accuracy"
+                  alt="S5 word problem accuracy"
                   loading="lazy"
                 />
-                <figcaption>S<sub>5</sub> state tracking.</figcaption>
+                <figcaption>S<sub>5</sub> word problem.</figcaption>
               </figure>
             </div>
             <div class="column">
@@ -584,7 +585,7 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  Architecture search favors shallow, wide <span class="small-caps">PipeT</span> models (L =
+                  The architecture search favored shallow, wide <span class="small-caps">PipeT</span> models (L =
                   2&ndash;3).
                 </h2>
               </div>
@@ -605,8 +606,8 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  A power law fit on 4M&ndash;100M predicts the held-out 200M
-                  loss within 0.0002 bpb.
+                  A power law fitted to the 4M&ndash;100M models predicted the
+                  loss of the held-out 200M model to within 0.0002 bpb.
                 </h2>
               </div>
               <div class="item">
@@ -629,8 +630,9 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  At 30M, &tau; = 3&ndash;5 beats the best Transformer on loss,
-                  speed, and memory.
+                  At 30M parameters, <span class="small-caps">PipeT</span> with &tau; = 3&ndash;5 beat the
+                  lowest-loss Transformer in test loss, decoding time per token
+                  and KV-cache memory.
                 </h2>
               </div>
             </div>
