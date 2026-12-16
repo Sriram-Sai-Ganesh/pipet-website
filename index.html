@@ -366,7 +366,7 @@
           <h2 class="title is-3">Quality vs. efficiency</h2>
           <div class="content">
             <p>
-              At each budget from 4M to 200M parameters, we compared one
+              At each budget from 4M to 200M parameters, we compare one
               <span class="small-caps">PipeT</span> model (&#9733;) with a depth&ndash;width sweep of
               Transformer++ baselines (&#9679;). Lower and further left is
               better.
@@ -439,14 +439,14 @@
           <h2 class="title is-3">State tracking and recall</h2>
           <div class="content">
             <p>
-              We compared <span class="small-caps">PipeT</span> with Transformer++, Mamba-2 and an RNN on two
-              tasks. Because <span class="small-caps">PipeT</span> is recurrent like the RNN, it tracked the
+              We compare <span class="small-caps">PipeT</span> with Transformer++, Mamba-2 and an RNN on two
+              tasks. Because <span class="small-caps">PipeT</span> is recurrent like the RNN, it tracks the
               state of permutation word problems (S<sub>3</sub>, S<sub>5</sub>). On
-              S<sub>5</sub>, Transformer++ and Mamba-2 fell to chance within 10
-              permutations, while <span class="small-caps">PipeT</span> tracked the state through the training
+              S<sub>5</sub>, Transformer++ and Mamba-2 fall to chance within 10
+              permutations, while <span class="small-caps">PipeT</span> tracks the state through the training
               length (shaded) and past the training length. On multi-query
-              associative recall (MQAR), <span class="small-caps">PipeT</span> matched Transformer++ and the RNN
-              collapsed. <span class="small-caps">PipeT</span> was the only one of the four models that did well
+              associative recall (MQAR), <span class="small-caps">PipeT</span> matches Transformer++ and the RNN
+              collapses. <span class="small-caps">PipeT</span> is the only one of the four models that does well
               on both tasks.
             </p>
           </div>
@@ -492,7 +492,7 @@
                   Press play or drag the slider; pause, then hover over a ball to
                   follow its path. The bar under each answer shows how often the model is
                   correct: the share of 1000 test sequences that the best of five
-                  training runs got right at that position. The numbers come
+                  training runs gets right at that position. The numbers come
                   from the data behind the figures below, and each answer drawn
                   is the more common outcome at that position. The sequence drawn
                   is randomly generated and does not come from the test set.
@@ -591,7 +591,7 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  The architecture search favored shallow, wide <span class="small-caps">PipeT</span> models (L =
+                  The architecture search favors shallow, wide <span class="small-caps">PipeT</span> models (L =
                   2&ndash;3).
                 </h2>
               </div>
@@ -612,7 +612,7 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  A power law fitted to the 4M&ndash;100M models predicted the
+                  A power law fitted to the 4M&ndash;100M models predicts the
                   loss of the held-out 200M model to within 0.0002 bpb.
                 </h2>
               </div>
@@ -636,7 +636,7 @@
                   loading="lazy"
                 />
                 <h2 class="subtitle has-text-centered">
-                  At 30M parameters, <span class="small-caps">PipeT</span> with &tau; = 3&ndash;5 beat the
+                  At 30M parameters, <span class="small-caps">PipeT</span> with &tau; = 3&ndash;5 beats the
                   lowest-loss Transformer in test loss, decoding time per token
                   and KV-cache memory.
                 </h2>

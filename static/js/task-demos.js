@@ -187,9 +187,9 @@ function switchChoice(name) {
       "<p>A Transformer has no state that it updates from token to token: it must compute each running composition from all the tokens so far, in a fixed number of layers. " +
       (k === 5
         ? "For S<sub>5</sub>, computing the running composition is believed to be beyond a Transformer with limited numerical precision. " +
-        "In the paper's experiment with 5 balls, its best run kept up for 8 tokens and then dropped to guessing.</p>"
-        : "In the paper's experiment with 3 balls, its best run was still mostly right over these 12 tokens; it lost track after a few dozen.</p>") +
-      '<p>An RNN or <span class="small-caps">PipeT</span> can keep the running composition as its state and update the state with each token, composing the state with the token\'s permutation, as a finite automaton does. In the paper\'s experiment, the best run of each was right at every one of these positions.</p>';
+        "In the paper's experiment with 5 balls, its best run keeps up for 8 tokens and then drops to guessing.</p>"
+        : "In the paper's experiment with 3 balls, its best run is still mostly right over these 12 tokens; it loses track after a few dozen.</p>") +
+      '<p>An RNN or <span class="small-caps">PipeT</span> can keep the running composition as its state and update the state with each token, composing the state with the token\'s permutation, as a finite automaton does. In the paper\'s experiment, the best run of each is right at every one of these positions.</p>';
     player.reset(STEPS);
   }
 
@@ -413,8 +413,8 @@ function switchChoice(name) {
     const text = attention
       ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, the model attends to the pair with the same key and copies that pair\'s value.'
       : sure
-        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit, and the RNN answered correctly.`
-        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs did not fit, and the RNN's answers were no better than picking one of the ${D} stored values at random.`;
+        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit, and the RNN answers correctly.`
+        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs do not fit, and the RNN's answers are no better than picking one of the ${D} stored values at random.`;
     if (text !== shownNote) note.innerHTML = shownNote = text;
   }
 
