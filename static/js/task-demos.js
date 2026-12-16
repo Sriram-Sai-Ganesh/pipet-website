@@ -325,6 +325,8 @@ function switchChoice(name) {
   const TOP = 24; // top of the stored pairs
   const BOX_Y = 92, BOX_H = 40, BOX_W = 266; // the RNN's state, wide enough for 4 pairs side by side
   const QY = 166; // top of the queries
+  const RNN_STATE =
+    "An RNN must compress the stored pairs into one fixed-size state. Any recurrent model needs a state that grows with the input length to solve MQAR in general.";
   const svg = document.getElementById("recall-svg");
   const note = document.getElementById("recall-note");
   const player = makePlayer(document.getElementById("recall-player"), 1.1, draw, () => switchChoice("recall-mode"));
@@ -364,8 +366,8 @@ function switchChoice(name) {
     const status = (step) => (step < cur ? "" : step === cur ? "reading" : "unread");
 
     let out =
-      `<text class="label" x="${PAD}" y="11">The model reads the stored pairs</text>` +
-      `<text class="label" x="${PAD}" y="${QY + H + 44}">Then each key is shown again and the model must give its value</text>`;
+      `<text class="label" x="${PAD}" y="11">Stored associations: ${D} key&ndash;value pairs</text>` +
+      `<text class="label" x="${PAD}" y="${QY + H + 44}">Queries: each key again; the model predicts its value</text>`;
 
     if (!attention) {
       // Every pair has to fit into the same box. Past 4 pairs they are squeezed on top of each other.
@@ -411,10 +413,10 @@ function switchChoice(name) {
     svg.setAttribute("viewBox", `0 0 ${W} ${QY + H + 50}`);
     svg.innerHTML = out;
     const text = attention
-      ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, the model attends to the pair with the same key and copies that pair\'s value.'
+      ? 'A Transformer or <span class="small-caps">PipeT</span> can attend to every earlier token. At each query, the model attends to the stored pair with the same key and copies that pair\'s value, so its recall does not depend on compressing the pairs into a fixed-size state.'
       : sure
-        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit, and the RNN answers correctly.`
-        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs do not fit, and the RNN's answers are no better than picking one of the ${D} stored values at random.`;
+        ? `${RNN_STATE} In the paper's experiment, ${D} pairs fit in the RNN's state, and the RNN answers correctly.`
+        : `${RNN_STATE} In the paper's experiment, ${D} pairs do not fit, and the RNN's per-query accuracy is at chance: no better than picking one of the ${D} stored values at random.`;
     if (text !== shownNote) note.innerHTML = shownNote = text;
   }
 

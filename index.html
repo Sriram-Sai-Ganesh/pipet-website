@@ -503,11 +503,12 @@
 
             <div class="task-demo" id="recall-demo">
               <p>
-                The model first reads a list of key&ndash;value pairs. Then
-                each key is shown again, in a different order, and the model
-                must give the value stored with that key. Keys are shown as letters
-                and values as numbers; in the dataset each is an arbitrary
-                symbol.
+                Each sequence starts with <i>D</i> key&ndash;value pairs, the
+                stored associations. After a block of padding tokens, each
+                stored key appears again as a query, in a different order, and
+                the model must predict the value associated with that key. Keys
+                are drawn as letters and values as numbers; in the dataset, each
+                is an arbitrary token.
               </p>
               <div class="player" id="recall-player"></div>
               <div class="demo-options">
@@ -531,16 +532,19 @@
                   aria-label="Animation: the model reads key-value pairs, then answers a query for each key."
                 ></svg>
               </div>
+              <details class="demo-hint">
+                <summary>Controls and data sources</summary>
+                <p>
+                  The bar under each answer shows how often the model is
+                  correct; a full bar means always correct. Each pass shows one
+                  model, then switches to the other. The sequences are test
+                  examples from the paper's dataset; each is 256 tokens long,
+                  and the padding tokens between the queries are not drawn. The
+                  answers and bars illustrate the accuracy in the figure below;
+                  no model runs in this page.
+                </p>
+              </details>
               <p id="recall-note"></p>
-              <p class="demo-hint">
-                The bar under each answer shows how often the model is
-                correct; a full bar means always correct. Each pass shows one model, then
-                switches to the other. The sequences are test examples from
-                the paper's dataset; each is 256 tokens long, and the filler
-                tokens between the queries are not drawn. The answers and bars
-                illustrate the accuracy in the figure below; no model runs in
-                this page.
-              </p>
             </div>
           </div>
           <div class="columns">
