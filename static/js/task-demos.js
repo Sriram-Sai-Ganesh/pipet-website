@@ -138,11 +138,16 @@ function switchChoice(name) {
   const GAP = 8; // distance between slots inside the small token and output cards
   const svg = document.getElementById("perm-svg");
   const readout = document.getElementById("perm-readout");
-  const player = makePlayer(document.getElementById("perm-player"), 0.9, draw, () => switchChoice("perm-mode"));
+  const player = makePlayer(document.getElementById("perm-player"), 0.9, draw);
   let k; // number of balls
   let perms; // perms[i][slot] = the slot that token i+1 sends a ball to
   let wrong; // wrong[i] = an order that is not the right one after token i+1, shown when the model is wrong
-  let shownReadout, shownNote;
+  let shownReadout;
+  // One row of answers per model, drawn in this order.
+  const MODELS = [
+    { mode: "transformer", label: "The Transformer's answer, and how often it is correct at that point" },
+    { mode: "recurrent", label: "An RNN's or PipeT's answer, and how often it is correct at that point" },
+  ];
 
   // The first fraction u of an S-shaped wire from (x0, y0) to (x1, y1), and the point where it stops.
   function wire(x0, y0, x1, y1, u) {
@@ -177,18 +182,24 @@ function switchChoice(name) {
       while (other.join() === target);
       return other;
     });
+    note.innerHTML =
+      "<p>A Transformer has no running order to carry forward: it must work out each answer from all the tokens read so far, in a fixed number of layers. " +
+      (k === 5
+        ? "In the paper's experiment with 5 balls, its best run kept up for 8 tokens and then dropped to guessing.</p>"
+        : "In the paper's experiment with 3 balls, its best run was still mostly right over these 12 tokens; it lost track after a few dozen.</p>") +
+      '<p>An RNN or <span class="small-caps">PipeT</span> carries the current order forward from one token to the next, so each answer needs only the previous answer and one new token. In the paper\'s experiment, the best run of each was right at every one of these positions.</p>';
     player.reset(STEPS);
   }
 
   function draw(T) {
     const cardH = (k - 1) * GAP + 16;
-    const CARD = 36; // top of the token cards
+    const CARD = 20; // top of the token cards
     const TOP = CARD + cardH + 28; // top slot of the wires
     const OUT = TOP + (k - 1) * ROW + 28; // top of the output cards
     const width = 2 * PAD + STEPS * COL;
-    const ANS = OUT + cardH + 56; // text line of the model's answers
-    const height = ANS + 50;
-    const mode = checked("perm-mode");
+    const ANS = OUT + cardH + 56; // text line of the first model's answers
+    const ANS_GAP = 71; // from one model's answer line to the next
+    const height = ANS + (MODELS.length - 1) * ANS_GAP + 50;
     const x = (c) => PAD + c * COL;
     const y = (s) => TOP + s * ROW;
     const done = Math.floor(T); // tokens fully applied
@@ -198,18 +209,15 @@ function switchChoice(name) {
     const travel = u * u * (3 - 2 * u);
 
     let out =
-      `<text class="label" x="${PAD}" y="11">Input: one permutation per token, named by the order it turns ${LETTERS.slice(0, k)} into</text>` +
+      `<text class="label" x="${PAD}" y="11">Input: one permutation per token</text>` +
       `<text class="label" x="${PAD}" y="${OUT + cardH + 29}">Target output: the order of the balls after each token</text>` +
-      `<text class="label" x="${PAD}" y="${height - 6}">The model's answer, and how often it is correct at that point</text>`;
+      MODELS.map((m, r) => `<text class="label" x="${PAD}" y="${ANS + r * ANS_GAP + 44}">${m.label}</text>`).join("");
 
     // Token cards: the lines in a card are the same lines the balls will follow below it.
     perms.forEach((perm, i) => {
       const cx = x(i) + COL / 2;
       const status = i < cur ? "" : i === cur ? "reading" : "unread";
-      const name = []; // name[slot] = the ball this token would put there, starting from A, B, C, ...
-      perm.forEach((to, from) => (name[to] = LETTERS[from]));
       out +=
-        `<text class="word ${status}" x="${cx}" y="29">${name.join("")}</text>` +
         `<g class="token ${status}">` +
         `<rect x="${cx - 20}" y="${CARD}" width="40" height="${cardH}" rx="6"/>` +
         perm.map((to, from) => `<path d="M${cx - 11},${CARD + 8 + from * GAP} L${cx + 11},${CARD + 8 + to * GAP}"/>`).join("") +
@@ -225,59 +233,56 @@ function switchChoice(name) {
         .join("");
 
     let slot = range(k); // slot[ball] = where that ball is now
-    const strands = range(k).map(() => "");
+    // Each ball's wires and its lettered circles are collected apart, so the wires can be drawn first.
+    const wires = range(k).map(() => "");
+    const balls = range(k).map(() => "");
     for (let c = 0; c <= done; c++) {
       if (c > 0) {
         slot = slot.map((from, b) => {
           const to = perms[c - 1][from];
-          strands[b] += `<path d="${wire(x(c - 1), y(from), x(c), y(to), 1).d}"/>`;
+          wires[b] += `<path d="${wire(x(c - 1), y(from), x(c), y(to), 1).d}"/>`;
           return to;
         });
         out +=
           `<g class="output">${arrow(x(c), y(k - 1) + 14, OUT - 4)}<rect x="${x(c) - 11}" y="${OUT}" width="22" height="${cardH}" rx="6"/></g>` +
           slot.map((s, b) => `<circle fill="${COLORS[b]}" cx="${x(c)}" cy="${OUT + 8 + s * GAP}" r="3.2"/>`).join("") +
           `<text class="word" x="${x(c)}" y="${OUT + cardH + 15}">${orderOf(slot).map((b) => LETTERS[b]).join("")}</text>`;
-        // The model's answer: the more common outcome at this point, and a bar for how often it is right.
-        const accuracy = ACCURACY[mode][k][c - 1];
-        const tone = accuracy >= 0.5 ? "right" : "wrong";
-        const said = tone === "right" ? orderOf(slot) : wrong[c - 1];
-        out +=
-          `<text class="word ${tone}" x="${x(c)}" y="${ANS}">${said.map((b) => LETTERS[b]).join("")}</text>` +
-          `<rect class="track" x="${x(c) - 22}" y="${ANS + 6}" width="44" height="5" rx="2.5"/>` +
-          `<rect class="${tone}" x="${x(c) - 22}" y="${ANS + 6}" width="${44 * accuracy}" height="5" rx="2.5"/>` +
-          `<text class="mark ${tone}" x="${x(c)}" y="${ANS + 25}">${tone === "right" ? "&#10003;" : "&#10007;"} ${accuracy === 1 ? 100 : Math.min(99, Math.round(accuracy * 100))}%</text>`;
+        // Each model's answer: the more common outcome at this point, and a bar for how often it is right.
+        MODELS.forEach(({ mode }, r) => {
+          const a = ANS + r * ANS_GAP;
+          const accuracy = ACCURACY[mode][k][c - 1];
+          const tone = accuracy >= 0.5 ? "right" : "wrong";
+          const said = tone === "right" ? orderOf(slot) : wrong[c - 1];
+          out +=
+            `<text class="word ${tone}" x="${x(c)}" y="${a}">${said.map((b) => LETTERS[b]).join("")}</text>` +
+            `<rect class="track" x="${x(c) - 22}" y="${a + 6}" width="44" height="5" rx="2.5"/>` +
+            `<rect class="${tone}" x="${x(c) - 22}" y="${a + 6}" width="${44 * accuracy}" height="5" rx="2.5"/>` +
+            `<text class="mark ${tone}" x="${x(c)}" y="${a + 25}">${tone === "right" ? "&#10003;" : "&#10007;"} ${accuracy === 1 ? 100 : Math.min(99, Math.round(accuracy * 100))}%</text>`;
+        });
       }
       slot.forEach((s, b) => {
-        strands[b] += ball(b, x(c), y(s), c === done && !travel ? 10 : 8);
+        balls[b] += ball(b, x(c), y(s), c === done && !travel ? 10 : 8);
       });
     }
     console.assert(new Set(slot).size === k, "two balls ended in the same slot");
     if (travel)
       slot.forEach((from, b) => {
         const part = wire(x(done), y(from), x(done + 1), y(perms[done][from]), travel);
-        strands[b] += `<path d="${part.d}"/>` + ball(b, part.tip[0], part.tip[1], 10);
+        wires[b] += `<path d="${part.d}"/>`;
+        balls[b] += ball(b, part.tip[0], part.tip[1], 10);
       });
 
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.innerHTML = out + strands.map((s, b) => `<g class="strand" style="color:${COLORS[b]}">${s}</g>`).join("");
+    // A wire starts at the centre of a circle, so it would cover that circle's letter if drawn after it.
+    svg.innerHTML = out + wires.map((w, b) => `<g class="strand" style="color:${COLORS[b]}">${w}${balls[b]}</g>`).join("");
 
     const text =
       `${done ? `Order after ${done} ${done === 1 ? "token" : "tokens"}` : "Starting order"}, top to bottom: ` +
       orderOf(slot).map((b) => `<span class="ball" style="background:${COLORS[b]}">${LETTERS[b]}</span>`).join("") +
-      (done ? `. The model must pick this one out of ${k === 3 ? 6 : 120} possible orders.` : ".");
+      (done ? `. The model must pick this order out of ${k === 3 ? 6 : 120} possible orders.` : ".");
     if (text !== shownReadout) readout.innerHTML = shownReadout = text;
-
-    const noteText =
-      mode === "recurrent"
-        ? 'An RNN or <span class="small-caps">PipeT</span> carries the current order forward from one token to the next, so each answer needs only the previous answer and one new token. In the paper\'s experiment, the best run of each is right at every one of these positions.'
-        : "A Transformer has no running order to carry forward: it must work out each answer from all the tokens read so far, in a fixed number of layers. " +
-          (k === 5
-            ? "In the paper's experiment with 5 balls, its best run keeps up for 8 tokens and then drops to guessing."
-            : "In the paper's experiment with 3 balls, its best run is still mostly right over these 12 tokens; it loses track after a few dozen.");
-    if (noteText !== shownNote) note.innerHTML = shownNote = noteText;
   }
 
-  document.querySelectorAll('input[name="perm-mode"]').forEach((radio) => radio.addEventListener("change", player.redraw));
   document.getElementById("perm-new").addEventListener("click", newSequence);
   document.querySelectorAll('input[name="perm-k"]').forEach((radio) => radio.addEventListener("change", newSequence));
   newSequence();
@@ -397,10 +402,10 @@ function switchChoice(name) {
     svg.setAttribute("viewBox", `0 0 ${W} ${QY + H + 50}`);
     svg.innerHTML = out;
     const text = attention
-      ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, attention looks back at the pair with the same key and copies its value.'
+      ? 'A Transformer or <span class="small-caps">PipeT</span> keeps every token it has read. At each query, the model attends to the pair with the same key and copies that pair\'s value.'
       : sure
-        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit and it answers correctly.`
-        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs do not fit: its answers are no better than picking one of the ${D} stored values at random.`;
+        ? `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs fit, and the RNN answered correctly.`
+        : `An RNN has to carry everything forward in one fixed-size state. In the paper's experiment, ${D} pairs did not fit, and the RNN's answers were no better than picking one of the ${D} stored values at random.`;
     if (text !== shownNote) note.innerHTML = shownNote = text;
   }
 

@@ -1070,9 +1070,6 @@ a:focus {
   font-size: 12px;
   letter-spacing: 0.04em;
 }
-#perm-svg .word.reading {
-  fill: #b4532a;
-}
 /* Hovering one ball's path fades the others. */
 #perm-svg:has(.strand:hover) .strand:not(:hover) {
   opacity: 0.2;
