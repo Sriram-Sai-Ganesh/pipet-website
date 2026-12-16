@@ -122,6 +122,7 @@ function switchChoice(name) {
   const COLORS = ["#2563eb", "#b4532a", "#0f766e", "#7c3aed", "#be185d"]; // each dark enough for a white letter
   const LETTERS = "ABCDE";
   const STEPS = 12, COL = 54, PAD = 28, ROW = 30;
+  const LABELS = 125; // extra room on the left for the labels of the output rows
   // How often each model named the right order after each of the first 12 tokens: the share of 1000 test
   // sequences, for the best of 5 training runs at each position. These are the numbers behind the paper's
   // state-tracking figures (which also average over neighbouring positions). The RNN's and PipeT's best
@@ -145,8 +146,8 @@ function switchChoice(name) {
   let shownReadout;
   // One row of answers per model, drawn in this order.
   const MODELS = [
-    { mode: "transformer", label: "The Transformer's answer, and how often it is correct at that point" },
-    { mode: "recurrent", label: "An RNN's or PipeT's answer, and how often it is correct at that point" },
+    { mode: "transformer", label: "Transformer" },
+    { mode: "recurrent", label: "RNN / PipeT" },
   ];
 
   // The first fraction u of an S-shaped wire from (x0, y0) to (x1, y1), and the point where it stops.
@@ -183,11 +184,12 @@ function switchChoice(name) {
       return other;
     });
     note.innerHTML =
-      "<p>A Transformer has no running order to carry forward: it must work out each answer from all the tokens read so far, in a fixed number of layers. " +
+      "<p>A Transformer has no state that it updates from token to token: it must compute each running composition from all the tokens so far, in a fixed number of layers. " +
       (k === 5
-        ? "In the paper's experiment with 5 balls, its best run kept up for 8 tokens and then dropped to guessing.</p>"
+        ? "For S<sub>5</sub>, computing the running composition is believed to be beyond a Transformer with limited numerical precision. " +
+        "In the paper's experiment with 5 balls, its best run kept up for 8 tokens and then dropped to guessing.</p>"
         : "In the paper's experiment with 3 balls, its best run was still mostly right over these 12 tokens; it lost track after a few dozen.</p>") +
-      '<p>An RNN or <span class="small-caps">PipeT</span> carries the current order forward from one token to the next, so each answer needs only the previous answer and one new token. In the paper\'s experiment, the best run of each was right at every one of these positions.</p>';
+      '<p>An RNN or <span class="small-caps">PipeT</span> can keep the running composition as its state and update the state with each token, composing the state with the token\'s permutation, as a finite automaton does. In the paper\'s experiment, the best run of each was right at every one of these positions.</p>';
     player.reset(STEPS);
   }
 
@@ -196,11 +198,12 @@ function switchChoice(name) {
     const CARD = 20; // top of the token cards
     const TOP = CARD + cardH + 28; // top slot of the wires
     const OUT = TOP + (k - 1) * ROW + 28; // top of the output cards
-    const width = 2 * PAD + STEPS * COL;
-    const ANS = OUT + cardH + 56; // text line of the first model's answers
-    const ANS_GAP = 71; // from one model's answer line to the next
-    const height = ANS + (MODELS.length - 1) * ANS_GAP + 50;
-    const x = (c) => PAD + c * COL;
+    const width = 2 * PAD + LABELS + STEPS * COL;
+    const WORD = OUT + cardH + 15; // text line of the target output
+    const ANS = WORD + 48; // text line of the first model's answers
+    const ANS_GAP = 62; // from one model's answer line to the next
+    const height = ANS + (MODELS.length - 1) * ANS_GAP + 38;
+    const x = (c) => PAD + LABELS + c * COL;
     const y = (s) => TOP + s * ROW;
     const done = Math.floor(T); // tokens fully applied
     const cur = Math.ceil(T) - 1; // token being read, or the last one read
@@ -210,8 +213,14 @@ function switchChoice(name) {
 
     let out =
       `<text class="label" x="${PAD}" y="11">Input: one permutation per token</text>` +
-      `<text class="label" x="${PAD}" y="${OUT + cardH + 29}">Target output: the order of the balls after each token</text>` +
-      MODELS.map((m, r) => `<text class="label" x="${PAD}" y="${ANS + r * ANS_GAP + 44}">${m.label}</text>`).join("");
+      `<text class="label" x="${PAD}" y="${WORD - 14}">Target:</text>` +
+      `<text class="label" x="${PAD}" y="${WORD}">running composition</text>` +
+      // Each model's row is outlined together with its label, so the label cannot be read as belonging to the next row.
+      MODELS.map(
+        (m, r) =>
+          `<rect class="row-box" x="${PAD - 12}" y="${ANS + r * ANS_GAP - 20}" width="${width - PAD + 10}" height="52" rx="8"/>` +
+          `<text class="label" x="${PAD}" y="${ANS + r * ANS_GAP + 11}">${m.label}</text>`,
+      ).join("");
 
     // Token cards: the lines in a card are the same lines the balls will follow below it.
     perms.forEach((perm, i) => {
@@ -246,7 +255,7 @@ function switchChoice(name) {
         out +=
           `<g class="output">${arrow(x(c), y(k - 1) + 14, OUT - 4)}<rect x="${x(c) - 11}" y="${OUT}" width="22" height="${cardH}" rx="6"/></g>` +
           slot.map((s, b) => `<circle fill="${COLORS[b]}" cx="${x(c)}" cy="${OUT + 8 + s * GAP}" r="3.2"/>`).join("") +
-          `<text class="word" x="${x(c)}" y="${OUT + cardH + 15}">${orderOf(slot).map((b) => LETTERS[b]).join("")}</text>`;
+          `<text class="word" x="${x(c)}" y="${WORD}">${orderOf(slot).map((b) => LETTERS[b]).join("")}</text>`;
         // Each model's answer: the more common outcome at this point, and a bar for how often it is right.
         MODELS.forEach(({ mode }, r) => {
           const a = ANS + r * ANS_GAP;
@@ -277,9 +286,9 @@ function switchChoice(name) {
     svg.innerHTML = out + wires.map((w, b) => `<g class="strand" style="color:${COLORS[b]}">${w}${balls[b]}</g>`).join("");
 
     const text =
-      `${done ? `Order after ${done} ${done === 1 ? "token" : "tokens"}` : "Starting order"}, top to bottom: ` +
+      `${done ? `Running composition after ${done} ${done === 1 ? "token" : "tokens"}, as the order of the balls from top to bottom` : "Starting order of the balls, top to bottom"}: ` +
       orderOf(slot).map((b) => `<span class="ball" style="background:${COLORS[b]}">${LETTERS[b]}</span>`).join("") +
-      (done ? `. The model must pick this order out of ${k === 3 ? 6 : 120} possible orders.` : ".");
+      (done ? `. The model must pick this permutation out of the ${k === 3 ? 6 : 120} in S<sub>${k}</sub>.` : ".");
     if (text !== shownReadout) readout.innerHTML = shownReadout = text;
   }
 

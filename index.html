@@ -460,9 +460,12 @@
 
             <div class="task-demo" id="perm-demo">
               <p>
-                Each input token is one permutation: a rule that sends the ball
-                in each slot to a new slot. After every token, the model must
-                name the current order of the balls.
+                Each input token is a permutation of <i>k</i> positions, an
+                element of the symmetric group S<sub><i>k</i></sub>. After every
+                token, the model must output the running composition: the one
+                permutation equal to applying all the tokens so far in order.
+                Each position holds a coloured ball, so the running composition
+                appears as the current order of the balls.
               </p>
               <div class="player" id="perm-player"></div>
               <div class="demo-options">
@@ -483,16 +486,19 @@
                 ></svg>
               </div>
               <p id="perm-readout"></p>
+              <details class="demo-hint">
+                <summary>Controls and data sources</summary>
+                <p>
+                  Press play or drag the slider; pause, then hover over a ball to
+                  follow its path. The bar under each answer shows how often the model is
+                  correct: the share of 1000 test sequences that the best of five
+                  training runs got right at that position. The numbers come
+                  from the data behind the figures below, and each answer drawn
+                  is the more common outcome at that position. The sequence drawn
+                  is randomly generated and does not come from the test set.
+                </p>
+              </details>
               <div id="perm-note"></div>
-              <p class="demo-hint">
-                Press play or drag the slider; pause, then hover over a ball to
-                follow its path. The bar under each answer shows how often the model is
-                correct: the share of 1000 test sequences that the best of five
-                training runs got right at that position. The numbers come
-                from the data behind the figures below, and each answer drawn
-                is the more common outcome at that position. The sequence drawn
-                is randomly generated and does not come from the test set.
-              </p>
             </div>
 
             <div class="task-demo" id="recall-demo">

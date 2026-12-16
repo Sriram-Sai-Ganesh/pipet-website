@@ -836,6 +836,12 @@ a:focus {
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
+details.demo-hint {
+  margin-bottom: 0.75rem;
+}
+details.demo-hint summary {
+  cursor: pointer;
+}
 .demo-options {
   display: flex;
   flex-wrap: wrap;
@@ -1065,6 +1071,11 @@ a:focus {
   font-size: 10px;
   font-weight: 700;
   pointer-events: none;
+}
+/* Outline around each model's row of answers and its label. */
+#perm-svg .row-box {
+  fill: none;
+  stroke: #cbd5e1;
 }
 #perm-svg .word {
   font-size: 12px;
