@@ -465,10 +465,6 @@
               </p>
               <div class="player" id="perm-player"></div>
               <div class="demo-options">
-                <div class="choice" role="radiogroup" aria-label="Model">
-                  <label><input type="radio" name="perm-mode" value="transformer" checked />Transformer</label>
-                  <label><input type="radio" name="perm-mode" value="recurrent" /><span>RNN / <span class="small-caps">PipeT</span></span></label>
-                </div>
                 <div class="choice" role="radiogroup" aria-label="Number of balls">
                   <label><input type="radio" name="perm-k" value="3" />3 balls</label>
                   <label><input type="radio" name="perm-k" value="5" checked />5 balls</label>
@@ -486,11 +482,10 @@
                 ></svg>
               </div>
               <p id="perm-readout"></p>
-              <p id="perm-note"></p>
+              <div id="perm-note"></div>
               <p class="demo-hint">
                 Press play or drag the slider; pause, then hover a ball to
-                follow it. Each pass shows one model, then switches to the
-                other. The bar under each answer shows how often the model is
+                follow it. The bar under each answer shows how often the model is
                 correct: the share of 1000 test sequences that the best of five
                 training runs got right at that position. These numbers come
                 from the data behind the figures below. The answer drawn is
